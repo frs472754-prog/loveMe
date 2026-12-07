@@ -14,32 +14,34 @@
       radial-gradient(circle at 80% 70%, #ff2e88 0%, transparent 45%),
       linear-gradient(135deg, #000 0%, #1a0008 40%, #3d0018 70%, #000 100%);
     background-size: 200% 200%, 200% 200%, 100% 100%;
-    animation: bgMove 12s ease-in-out infinite alternate;
+    animation: bgMove 18s ease-in-out infinite alternate;
     color:#fff; position:relative;
   }
+  /* Плавное, медленное движение фона */
   @keyframes bgMove {
     0%   { background-position: 0% 0%, 100% 100%, 0 0; }
     100% { background-position: 100% 100%, 0% 0%, 0 0; }
   }
 
-  /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ — переливаются в красно-розовой гамме ===== */
+  /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ — медленные, плавные ===== */
   .float-layer { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
   .float-layer span {
     position:absolute; bottom:-80px; font-weight:bold;
-    animation: floatUp linear infinite, colorCycle 2.5s ease-in-out infinite;
+    animation: floatUp linear infinite, colorCycle 4s ease-in-out infinite;
     text-shadow: 0 0 14px currentColor, 0 0 30px currentColor;
+    will-change: transform, color;
   }
+  /* Медленный подъём (14–26 сек) */
   @keyframes floatUp {
     0% { transform:translateY(0) rotate(0); opacity:0; }
-    10%,90% { opacity:1; }
-    100% { transform:translateY(-120vh) rotate(360deg); opacity:0; }
+    15%,85% { opacity:1; }
+    100% { transform:translateY(-120vh) rotate(180deg); opacity:0; }
   }
-  /* Только красный / розовый / белый — чтобы было видно на тёмном фоне */
+  /* Плавное переливание в красно-розово-белой гамме */
   @keyframes colorCycle {
-    0%   { color: #ff2e88; }   /* розовый */
-    33%  { color: #ff004c; }   /* алый */
-    66%  { color: #ffffff; }   /* белый (для контраста) */
-    100% { color: #ff2e88; }   /* снова розовый */
+    0%,100% { color: #ff2e88; }
+    33%     { color: #ff004c; }
+    66%     { color: #ffffff; }
   }
 
   body::after {
@@ -48,83 +50,92 @@
     pointer-events:none; z-index:2;
   }
 
-  /* ===== ASCII-ТЯНКИ — тоже переливаются красно-розовым ===== */
-  .dancer {
-    position:fixed; top:50%; transform:translateY(-50%);
-    z-index:3; pointer-events:none;
-    font-family:'Courier New',monospace;
-    font-size: 15px; line-height:1.05; white-space:pre;
-    color:#ff2e88;
-    text-shadow: 0 0 8px #ff004c, 0 0 20px #ff2e88;
-    animation: sway 2.4s ease-in-out infinite, dancerColor 2.8s ease-in-out infinite;
-  }
-  .dancer.left  { left: 2vw; }
-  .dancer.right { right: 2vw; animation-delay: 1.2s, 0.9s; }
-
-  @keyframes sway {
-    0%,100% { transform: translateY(-50%) rotate(-4deg); }
-    50%     { transform: translateY(-50%) rotate(4deg); }
-  }
-  @keyframes dancerColor {
-    0%,100% { color:#ff2e88; text-shadow:0 0 10px #ff004c,0 0 25px #ff2e88; }
-    50%     { color:#ff004c; text-shadow:0 0 10px #ff2e88,0 0 25px #ff004c; }
-  }
-
   /* ===== КОНТЕНТ ===== */
   .content {
-    position:relative; z-index:4; height:100vh;
-    display:flex; flex-direction:column; justify-content:center; align-items:center;
-    text-align:center; padding:20px;
+    position:relative; z-index:4;
+    min-height:100dvh;              /* под мобильные браузеры */
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    text-align:center;
+    padding: 24px 20px;
   }
   h1 {
-    font-size: clamp(2rem,5vw,3.5rem);
-    margin-bottom:15px; color:#fff;
+    font-size: clamp(1.6rem, 8vw, 3.2rem);
+    margin-bottom:16px; color:#fff;
     text-shadow: 0 0 6px #fff, 0 0 14px #ff2e88, 0 0 28px #ff004c, 0 0 50px #ff004c;
-    letter-spacing:2px; animation:fadeIn 1.4s ease-out;
+    letter-spacing:2px;
+    animation: fadeIn 1.6s ease-out;
+    word-break: break-word;
+    line-height:1.2;
   }
   p.sub {
-    font-size: clamp(0.95rem,2vw,1.2rem); color:#ffc2d6;
-    margin-bottom:35px; text-shadow:0 0 8px #000; animation:fadeIn 2s ease-out;
+    font-size: clamp(0.9rem, 4vw, 1.15rem);
+    color:#ffc2d6; margin-bottom:36px;
+    text-shadow:0 0 8px #000;
+    animation: fadeIn 2.2s ease-out;
+    max-width: 500px;
   }
 
-  /* ===== КНОПКИ — ОДНОГО ЦВЕТА (розово-красные, обе одинаковые) ===== */
-  .buttons { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; animation:fadeIn 2.6s ease-out; }
-  .btn {
-    padding:14px 32px; font-size:1rem; font-weight:bold; letter-spacing:1px;
-    color:#fff;
-    border:2px solid #ff2e88;
-    border-radius:40px;
-    background: linear-gradient(135deg, #ff004c, #ff2e88);
-    box-shadow: 0 0 18px rgba(255,0,76,0.6);
-    cursor:pointer; transition:0.25s; text-transform:uppercase;
-    text-decoration:none; display:inline-block;
+  /* ===== КНОПКИ — переливаются цветами, но всегда видно ===== */
+  .buttons {
+    display:flex; flex-direction:column; gap:16px;
+    width:100%; max-width:340px;
+    animation: fadeIn 2.8s ease-out;
   }
-  .btn:hover {
-    background: linear-gradient(135deg, #ff2e88, #ff004c);
-    box-shadow: 0 0 30px #ff2e88, 0 0 60px #ff004c;
-    transform:translateY(-3px) scale(1.05);
+  .btn {
+    width:100%;
+    padding:16px 28px;
+    font-size:1rem;
+    font-weight:bold;
+    letter-spacing:1px;
+    color:#fff;
+    border:2px solid #fff;
+    border-radius:40px;
+    cursor:pointer;
+    text-transform:uppercase;
+    text-decoration:none;
+    display:inline-block;
+    text-align:center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: btnPulse 6s ease-in-out infinite;
+    text-shadow: 0 0 6px rgba(0,0,0,0.6);
+  }
+  .btn:hover, .btn:active {
+    transform: scale(1.03);
+    box-shadow: 0 0 30px #fff, 0 0 60px #ff2e88;
+  }
+  /* Плавное переливание фона кнопок */
+  @keyframes btnPulse {
+    0%,100% {
+      background: linear-gradient(135deg, #ff004c, #ff2e88);
+      box-shadow: 0 0 20px rgba(255,0,76,0.7);
+    }
+    50% {
+      background: linear-gradient(135deg, #ff2e88, #ff004c);
+      box-shadow: 0 0 25px rgba(255,46,136,0.8);
+    }
   }
 
   @keyframes fadeIn {
-    from { opacity:0; transform:translateY(25px); }
+    from { opacity:0; transform:translateY(20px); }
     to   { opacity:1; transform:translateY(0); }
   }
 
-  /* ===== ПОЛОМКА ===== */
-  .shake { animation: shake 0.09s infinite; }
+  /* ===== ПОЛОМКА — мягче, без сильного дребезга ===== */
+  .shake { animation: shake 0.15s infinite; }
   @keyframes shake {
-    0%,100% { transform:translate(0,0) rotate(0); }
-    20% { transform:translate(-8px,4px) rotate(-0.6deg); }
-    40% { transform:translate(7px,-6px) rotate(0.7deg); }
-    60% { transform:translate(-6px,-4px) rotate(-0.5deg); }
-    80% { transform:translate(8px,5px) rotate(0.6deg); }
+    0%,100% { transform:translate(0,0); }
+    25% { transform:translate(-4px,2px); }
+    50% { transform:translate(4px,-2px); }
+    75% { transform:translate(-3px,1px); }
   }
   .glitch-lines {
     position:fixed; inset:0; z-index:998; pointer-events:none;
     background:repeating-linear-gradient(0deg,
       rgba(255,46,136,0.12) 0px, rgba(255,46,136,0.12) 2px,
       transparent 2px, transparent 4px);
-    mix-blend-mode:overlay; animation:scan 0.4s linear infinite;
+    mix-blend-mode:overlay;
+    animation: scan 0.8s linear infinite;
   }
   @keyframes scan { from{transform:translateY(0)} to{transform:translateY(6px)} }
 
@@ -133,17 +144,18 @@
     position:fixed; z-index:1000; background:#0a0005;
     border:1px solid #ff2e88; box-shadow:0 0 20px #ff004c;
     color:#ff7ab8; font-family:'Courier New',monospace;
-    font-size:11px; line-height:1.35; padding:8px 10px;
-    width:340px; max-height:220px; overflow:hidden;
+    font-size:10px; line-height:1.35;
+    padding:8px 10px;
+    width: 260px; max-height:200px; overflow:hidden;
     border-radius:4px; opacity:0.97;
   }
   .terminal::before {
     content:"● ● ●  ~/succubus/core"; display:block; color:#ff2e88;
-    font-size:9px; margin-bottom:5px;
+    font-size:8px; margin-bottom:5px;
     border-bottom:1px solid rgba(255,46,136,0.4); padding-bottom:3px;
     letter-spacing:1px;
   }
-  .terminal .line { white-space:nowrap; }
+  .terminal .line { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .terminal .err  { color:#ff3355; }
   .terminal .warn { color:#ffaa00; }
   .terminal .ok   { color:#66ff99; }
@@ -157,84 +169,76 @@
   }
   #errorScreen.show { display:flex; }
   #errorScreen h2 {
-    font-size:clamp(5rem,18vw,12rem); font-weight:900; letter-spacing:10px;
-    color:#000; animation:glitchText 0.5s infinite; position:relative;
+    font-size:clamp(4rem,22vw,10rem); font-weight:900; letter-spacing:6px;
+    color:#000; animation:glitchText 1s infinite; position:relative;
+    line-height:1;
   }
   #errorScreen h2::before, #errorScreen h2::after {
     content:"404"; position:absolute; left:0; top:0; width:100%;
   }
   #errorScreen h2::before {
-    color:#d0d0d0; animation:glitchShift1 0.3s infinite;
+    color:#d0d0d0; animation:glitchShift1 0.6s infinite;
     clip-path:polygon(0 0,100% 0,100% 45%,0 45%); z-index:-1;
   }
   #errorScreen h2::after {
-    color:#888; animation:glitchShift2 0.3s infinite;
+    color:#888; animation:glitchShift2 0.6s infinite;
     clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%); z-index:-2;
   }
-  @keyframes glitchShift1 { 0%,100%{transform:translate(0)} 50%{transform:translate(-5px,-2px)} }
-  @keyframes glitchShift2 { 0%,100%{transform:translate(0)} 50%{transform:translate(5px,2px)} }
+  @keyframes glitchShift1 { 0%,100%{transform:translate(0)} 50%{transform:translate(-4px,-2px)} }
+  @keyframes glitchShift2 { 0%,100%{transform:translate(0)} 50%{transform:translate(4px,2px)} }
   @keyframes glitchText {
-    0%,100%{transform:translate(0)} 20%{transform:translate(-3px,2px)}
-    40%{transform:translate(3px,-2px)} 60%{transform:translate(-2px,-1px)}
-    80%{transform:translate(2px,1px)}
+    0%,100%{transform:translate(0)} 25%{transform:translate(-2px,1px)}
+    50%{transform:translate(2px,-1px)} 75%{transform:translate(-1px,1px)}
   }
-  #errorScreen p { font-size:1rem; color:#333; margin-top:15px; max-width:600px; line-height:1.6; }
+  #errorScreen p {
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    color:#333; margin-top:15px; max-width:500px; line-height:1.6;
+  }
   #errorScreen .error-log {
-    margin-top:25px; font-size:0.75rem; color:#000; text-align:left;
-    max-width:760px; width:100%; height:200px; background:#f5f5f5;
-    border:1px solid #000; padding:10px 14px; overflow:hidden;
+    margin-top:22px; font-size:0.7rem; color:#000; text-align:left;
+    width:100%; max-width:560px; height:180px;
+    background:#f5f5f5; border:1px solid #000;
+    padding:10px 12px; overflow:hidden;
   }
   #errorScreen .error-log::before {
     content:"> crash_report.log"; display:block; color:#000;
     margin-bottom:6px; border-bottom:1px solid #ccc; padding-bottom:4px;
-    font-size:0.7rem; font-weight:bold;
+    font-size:0.68rem; font-weight:bold;
   }
-  #errorScreen .error-log .line { white-space:pre; animation:lineIn 0.1s ease-out; }
+  #errorScreen .error-log .line { white-space:pre; animation:lineIn 0.15s ease-out; }
   #errorScreen .error-log .err  { font-weight:bold; }
   #errorScreen .error-log .warn { color:#666; }
   #errorScreen .error-log .ok   { color:#333; }
-  @keyframes lineIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+  @keyframes lineIn { from{opacity:0; transform:translateX(-8px)} to{opacity:1; transform:translateX(0)} }
 
-  /* Кнопка на 404 — чёрно-белая, чтобы контрастировала с белым */
+  /* Кнопка на белом 404 — чёрно-белая */
   #errorScreen .btn {
+    width:auto;
     color:#000; border:2px solid #000; background:#fff;
-    box-shadow:none; background-image:none;
+    background-image:none; box-shadow:none;
+    animation:none;
+    margin-top:20px;
+    padding:12px 28px;
   }
   #errorScreen .btn:hover {
-    background:#000; color:#fff; box-shadow:none; background-image:none;
+    background:#000; color:#fff; box-shadow:none;
   }
 
-  @media (max-width:768px) {
-    .dancer { font-size:10px; opacity:0.6; }
-    .terminal { width:240px; font-size:9px; }
+  /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+  @media (max-width: 480px) {
+    .content { padding: 20px 16px; }
+    .btn { padding:15px 22px; font-size:0.95rem; }
+    .terminal {
+      width: 220px; font-size:9px; max-height:180px;
+      padding:6px 8px;
+    }
+    #errorScreen .error-log { height:160px; font-size:0.65rem; }
   }
 </style>
 </head>
 <body>
 
 <div class="float-layer" id="floatLayer"></div>
-
-<!-- ASCII-тянка слева -->
-<div class="dancer left">    ／￣￣＼
-   ／  ● ●  ＼
-  ｜   ▼    ｜
-   ＼  ___  ／
-    ｜  ｜  ｜
-   ／|  ｜  |＼
-  （ ｜  ｜  ｜ ）
-    ｜  ｜  ｜
-   （＿） （＿）</div>
-
-<!-- ASCII-тянка справа -->
-<div class="dancer right">    ／￣￣＼
-   ／  ● ●  ＼
-  ｜   ω    ｜
-   ＼  ___  ／
-    ｜  ｜  ｜
-   ／|  ｜  |＼
-  （ ｜  ｜  ｜ ）
-    ｜  ｜  ｜
-   （＿） （＿）</div>
 
 <div class="content">
   <h1>𝒦𝓎𝓀ℴ𝓁ь𝓃𝒶𝓎𝒶 𝔰𝔬𝔩ь</h1>
@@ -251,24 +255,30 @@
   <h2>404</h2>
   <p>Страница не найдена.<br>Кажется, что-то сломалось… 💥</p>
   <div class="error-log" id="errorLog"></div>
-  <button class="btn" style="margin-top:20px;" onclick="location.reload()">Перезагрузить</button>
+  <button class="btn" onclick="location.reload()">Перезагрузить</button>
 </div>
 
 <script>
-  /* Летающие символы */
+  /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ — меньше и медленнее на телефоне ===== */
   const symbols = ['♥','✿','★','☆','☾','☽','✧','✦','❀','♡','ツ','シ','ス','ネ','コ','ア','ニ','メ','桜','鬼','愛','夢','闇','焔','夜','呪','妖','魔','狐','猫','月','花','羽','刃'];
   const floatLayer = document.getElementById('floatLayer');
-  for (let i=0;i<45;i++){
+  const isMobile = window.innerWidth < 600;
+  const COUNT = isMobile ? 22 : 36;   /* на телефоне меньше символов — не тормозит */
+
+  for (let i=0; i<COUNT; i++){
     const s = document.createElement('span');
     s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
-    s.style.left = Math.random()*100+'vw';
-    s.style.fontSize = (26+Math.random()*40)+'px';
-    s.style.animationDuration = (7+Math.random()*12)+'s, '+(2+Math.random()*2)+'s';
-    s.style.animationDelay = (-Math.random()*15)+'s, '+(-Math.random()*3)+'s';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (isMobile ? 18 : 26) + Math.random()*24 + 'px';
+    /* Медленный подъём: 16–30 сек (плавно) */
+    s.style.animationDuration =
+      (16 + Math.random()*14) + 's, ' + (3 + Math.random()*3) + 's';
+    s.style.animationDelay =
+      (-Math.random()*25) + 's, ' + (-Math.random()*4) + 's';
     floatLayer.appendChild(s);
   }
 
-  /* Поломка */
+  /* ===== ПОЛОМКА ===== */
   const glitchBtn = document.getElementById('glitchBtn');
   const errorScreen = document.getElementById('errorScreen');
   const fx = document.getElementById('fx');
@@ -302,36 +312,45 @@
   function spawnTerminal(){
     const term = document.createElement('div');
     term.className = 'terminal';
-    term.style.top = (Math.random()*72+4)+'vh';
-    term.style.left = (Math.random()*72+4)+'vw';
+    /* Не вылезаем за края экрана на мобилке */
+    const maxX = Math.max(4, 90 - (isMobile ? 55 : 30));
+    const maxY = Math.max(4, 88 - (isMobile ? 35 : 25));
+    term.style.top  = (Math.random()*maxY + 4) + 'vh';
+    term.style.left = (Math.random()*maxX + 4) + 'vw';
     fx.appendChild(term);
-    let i=0;
-    const linesInTerm = 4+Math.floor(Math.random()*5);
+
+    let i = 0;
+    const linesInTerm = isMobile ? 3 + Math.floor(Math.random()*3) : 4 + Math.floor(Math.random()*4);
     const interval = setInterval(()=>{
-      if (i>=linesInTerm){ clearInterval(interval); return; }
+      if (i >= linesInTerm){ clearInterval(interval); return; }
       const l = crashLines[Math.floor(Math.random()*crashLines.length)];
       const line = document.createElement('div');
       line.className = 'line '+l.cls;
       line.textContent = l.t;
       term.appendChild(line);
-      while (term.querySelectorAll('.line').length>9) term.querySelector('.line').remove();
+      while (term.querySelectorAll('.line').length > 8) term.querySelector('.line').remove();
       i++;
-    }, 100+Math.random()*160);
+    }, 180 + Math.random()*180);   /* чуть медленнее, плавнее */
+
     setTimeout(()=>{
-      term.style.transition='opacity 0.4s';
-      term.style.opacity='0';
-      setTimeout(()=>term.remove(),400);
-    }, 4000+Math.random()*2000);
+      term.style.transition = 'opacity 0.5s';
+      term.style.opacity = '0';
+      setTimeout(()=>term.remove(), 500);
+    }, 4000 + Math.random()*1500);
   }
 
-  glitchBtn.addEventListener('click',()=>{
+  glitchBtn.addEventListener('click', ()=>{
     glitchBtn.disabled = true;
     document.body.classList.add('shake');
+
     const lines = document.createElement('div');
     lines.className = 'glitch-lines';
     fx.appendChild(lines);
-    const termInterval = setInterval(spawnTerminal, 150);
-    spawnTerminal(); spawnTerminal(); spawnTerminal(); spawnTerminal();
+
+    const termInterval = setInterval(spawnTerminal, 220);  /* было 150 — мягче */
+    spawnTerminal();
+    if (!isMobile) { spawnTerminal(); spawnTerminal(); }
+
     setTimeout(()=>{
       clearInterval(termInterval);
       document.body.classList.remove('shake');
@@ -369,27 +388,27 @@
       '✗ all retries failed',
       '> system halted.'
     ];
-    let i=0, current=null;
+    let i = 0, current = null;
     function pushLine(){
-      if (!current || current.children.length>15){
+      if (!current || current.children.length > 15){
         current = document.createElement('div');
         errorLog.appendChild(current);
       }
-      const txt = lines[i%lines.length];
+      const txt = lines[i % lines.length];
       const line = document.createElement('div');
-      line.className = 'line '+(
-        txt.startsWith('✗')?'err':
-        txt.startsWith('⚠')?'warn':
-        txt.startsWith('✓')?'ok':''
+      line.className = 'line ' + (
+        txt.startsWith('✗') ? 'err' :
+        txt.startsWith('⚠') ? 'warn' :
+        txt.startsWith('✓') ? 'ok' : ''
       );
       line.textContent = txt;
       current.appendChild(line);
       errorLog.scrollTop = errorLog.scrollHeight;
-      if (errorLog.children.length>3) errorLog.removeChild(errorLog.firstChild);
+      if (errorLog.children.length > 3) errorLog.removeChild(errorLog.firstChild);
       i++;
     }
     pushLine();
-    setInterval(pushLine, 120);
+    setInterval(pushLine, 180);   /* плавнее, было 120 */
   }
 </script>
 </body>
