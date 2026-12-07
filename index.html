@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Succubus Site</title>
+  <title>𝒦𝓎𝓀ℴ𝓁ь𝓃𝒶𝓎𝒶 𝔰𝔬𝔩ь</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -28,7 +28,7 @@
       100% { background-position: 100% 100%, 0% 0%, 0 0; }
     }
 
-    /* Летающие аниме-символы на фоне */
+    /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ (крупные + меняют цвет) ===== */
     .float-layer {
       position: fixed;
       inset: 0;
@@ -38,21 +38,26 @@
     }
     .float-layer span {
       position: absolute;
-      bottom: -60px;
-      font-size: 28px;
-      color: rgba(255, 46, 136, 0.55);
-      text-shadow: 0 0 12px #ff004c, 0 0 24px #ff2e88;
-      animation: floatUp linear infinite;
+      bottom: -80px;
+      font-weight: bold;
+      animation: floatUp linear infinite, colorCycle 3s ease-in-out infinite;
       user-select: none;
+      text-shadow: 0 0 12px currentColor, 0 0 24px currentColor;
     }
     @keyframes floatUp {
       0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
       10%  { opacity: 1; }
       90%  { opacity: 1; }
-      100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+    @keyframes colorCycle {
+      0%   { color: #ff2e88; }
+      25%  { color: #ff004c; }
+      50%  { color: #ffd400; }
+      75%  { color: #00fff0; }
+      100% { color: #ff2e88; }
     }
 
-    /* Виньетка */
     body::after {
       content: "";
       position: fixed;
@@ -62,24 +67,55 @@
       z-index: 2;
     }
 
-    /* Боковые гифки */
-    .side-gif {
+    /* ===== ТАНЦУЮЩИЕ СИМВОЛЫ ПО БОКАМ ===== */
+    .dancer {
       position: fixed;
       top: 50%;
       transform: translateY(-50%);
-      height: 70vh;
-      max-height: 600px;
       z-index: 3;
       pointer-events: none;
-      filter: drop-shadow(0 0 25px #ff2e88);
-      animation: floatY 6s ease-in-out infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 22vw;
+      max-width: 260px;
     }
-    .side-gif.left  { left: 2vw; }
-    .side-gif.right { right: 2vw; animation-delay: 1.5s; }
+    .dancer.left  { left: 2vw; }
+    .dancer.right { right: 2vw; }
 
-    @keyframes floatY {
-      0%, 100% { transform: translateY(-50%) translateY(-10px); }
-      50%      { transform: translateY(-50%) translateY(10px); }
+    .dancer .char {
+      font-size: clamp(70px, 10vw, 130px);
+      line-height: 1;
+      font-weight: bold;
+      animation: dance 1.2s ease-in-out infinite, dancerColor 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px currentColor);
+    }
+
+    .dancer.left .char:nth-child(1)  { animation-delay: 0s, 0s;   }
+    .dancer.left .char:nth-child(2)  { animation-delay: 0.15s, 0.3s; }
+    .dancer.left .char:nth-child(3)  { animation-delay: 0.3s, 0.6s;  }
+    .dancer.left .char:nth-child(4)  { animation-delay: 0.45s, 0.9s; }
+    .dancer.left .char:nth-child(5)  { animation-delay: 0.6s, 1.2s;  }
+
+    .dancer.right .char:nth-child(1) { animation-delay: 0.6s, 0.6s;  }
+    .dancer.right .char:nth-child(2) { animation-delay: 0.75s, 0.9s; }
+    .dancer.right .char:nth-child(3) { animation-delay: 0.9s, 1.2s;  }
+    .dancer.right .char:nth-child(4) { animation-delay: 1.05s, 1.5s; }
+    .dancer.right .char:nth-child(5) { animation-delay: 1.2s, 1.8s;  }
+
+    @keyframes dance {
+      0%   { transform: translateY(0) rotate(-8deg) scale(1); }
+      25%  { transform: translateY(-18px) rotate(8deg) scale(1.12); }
+      50%  { transform: translateY(0) rotate(6deg) scale(1); }
+      75%  { transform: translateY(-12px) rotate(-6deg) scale(1.06); }
+      100% { transform: translateY(0) rotate(-8deg) scale(1); }
+    }
+    @keyframes dancerColor {
+      0%   { color: #ff2e88; text-shadow: 0 0 15px #ff2e88, 0 0 30px #ff004c; }
+      33%  { color: #ffd400; text-shadow: 0 0 15px #ffd400, 0 0 30px #ff8800; }
+      66%  { color: #00fff0; text-shadow: 0 0 15px #00fff0, 0 0 30px #0088ff; }
+      100% { color: #ff2e88; text-shadow: 0 0 15px #ff2e88, 0 0 30px #ff004c; }
     }
 
     /* Контент */
@@ -106,6 +142,7 @@
         0 0 50px #ff004c;
       letter-spacing: 2px;
       animation: fadeIn 1.4s ease-out;
+      font-family: 'Segoe UI Symbol', 'Segoe UI', Arial, sans-serif;
     }
 
     p.sub {
@@ -161,7 +198,7 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ===== ЭФФЕКТ ПОЛОМКИ ===== */
+    /* ===== ПОЛОМКА ===== */
     .shake { animation: shake 0.09s infinite; }
     @keyframes shake {
       0%   { transform: translate(0, 0) rotate(0); }
@@ -172,20 +209,6 @@
       100% { transform: translate(0, 0) rotate(0); }
     }
 
-    .redflash::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 0, 0, 0.35);
-      z-index: 999;
-      pointer-events: none;
-      animation: flash 0.15s infinite alternate;
-    }
-    @keyframes flash {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
-
     .glitch-lines {
       position: fixed;
       inset: 0;
@@ -193,8 +216,8 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         0deg,
-        rgba(255,255,255,0.06) 0px,
-        rgba(255,255,255,0.06) 2px,
+        rgba(255,255,255,0.08) 0px,
+        rgba(255,255,255,0.08) 2px,
         transparent 2px,
         transparent 4px
       );
@@ -206,23 +229,23 @@
       to   { transform: translateY(6px); }
     }
 
-    /* ===== КОМАНДНЫЕ СТРОКИ / ТЕРМИНАЛЫ ===== */
+    /* ===== ТЕРМИНАЛЫ ===== */
     .terminal {
       position: fixed;
       z-index: 1000;
-      background: rgba(10, 0, 5, 0.92);
+      background: #0a0005;
       border: 1px solid #ff2e88;
-      box-shadow: 0 0 20px #ff004c, inset 0 0 30px rgba(255, 0, 76, 0.15);
+      box-shadow: 0 0 20px #ff004c;
       color: #ff7ab8;
       font-family: 'Courier New', monospace;
       font-size: 11px;
       line-height: 1.35;
       padding: 8px 10px;
-      width: 320px;
-      max-height: 200px;
+      width: 340px;
+      max-height: 220px;
       overflow: hidden;
       border-radius: 4px;
-      opacity: 0.95;
+      opacity: 0.97;
     }
     .terminal::before {
       content: "● ● ●  ~/succubus/core";
@@ -239,14 +262,14 @@
     .terminal .warn { color: #ffaa00; }
     .terminal .ok   { color: #66ff99; }
 
-    /* ===== ЭКРАН 404 ===== */
+    /* ===== БЕЛЫЙ «СЛОМАННЫЙ» ЭКРАН 404 ===== */
     #errorScreen {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #050000;
-      color: #ff2e88;
+      background: #ffffff;
+      color: #000;
       font-family: 'Courier New', monospace;
       flex-direction: column;
       justify-content: center;
@@ -257,15 +280,14 @@
     }
     #errorScreen.show { display: flex; }
 
-    /* Глитч-скан ошибки на фоне 404 */
     #errorScreen::before {
       content: "";
       position: absolute;
       inset: 0;
       background: repeating-linear-gradient(
         0deg,
-        rgba(255,0,76,0.05) 0px,
-        rgba(255,0,76,0.05) 1px,
+        rgba(0,0,0,0.04) 0px,
+        rgba(0,0,0,0.04) 1px,
         transparent 1px,
         transparent 3px
       );
@@ -274,11 +296,13 @@
     }
 
     #errorScreen h2 {
-      font-size: clamp(4rem, 15vw, 10rem);
-      text-shadow: 0 0 20px #ff004c, 0 0 40px #ff2e88;
-      letter-spacing: 8px;
-      animation: glitchText 0.4s infinite;
+      font-size: clamp(5rem, 18vw, 12rem);
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: #000;
+      animation: glitchText 0.5s infinite;
       position: relative;
+      text-shadow: none;
     }
     #errorScreen h2::before,
     #errorScreen h2::after {
@@ -289,22 +313,24 @@
       width: 100%;
     }
     #errorScreen h2::before {
-      color: #00fff0;
+      color: #d0d0d0;
       animation: glitchShift1 0.3s infinite;
       clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+      z-index: -1;
     }
     #errorScreen h2::after {
-      color: #ff0044;
+      color: #888;
       animation: glitchShift2 0.3s infinite;
       clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+      z-index: -2;
     }
     @keyframes glitchShift1 {
       0%,100% { transform: translate(0); }
-      50%     { transform: translate(-4px, -2px); }
+      50%     { transform: translate(-5px, -2px); }
     }
     @keyframes glitchShift2 {
       0%,100% { transform: translate(0); }
-      50%     { transform: translate(4px, 2px); }
+      50%     { transform: translate(5px, 2px); }
     }
     @keyframes glitchText {
       0%, 100% { transform: translate(0); }
@@ -316,71 +342,92 @@
 
     #errorScreen p {
       font-size: 1rem;
-      color: #ffc2d6;
+      color: #333;
       margin-top: 15px;
       max-width: 600px;
       line-height: 1.6;
       position: relative;
     }
 
-    /* Живой терминал ошибок на 404 */
     #errorScreen .error-log {
       margin-top: 25px;
       font-size: 0.75rem;
-      color: #ff5577;
+      color: #000;
       text-align: left;
-      max-width: 700px;
+      max-width: 760px;
       width: 100%;
-      height: 180px;
-      background: rgba(20,0,10,0.8);
-      border: 1px solid #ff0033;
+      height: 200px;
+      background: #f5f5f5;
+      border: 1px solid #000;
       padding: 10px 14px;
       overflow: hidden;
       position: relative;
-      box-shadow: inset 0 0 30px rgba(255,0,50,0.2);
     }
     #errorScreen .error-log::before {
       content: "> crash_report.log";
       display: block;
-      color: #ff2e88;
+      color: #000;
       margin-bottom: 6px;
-      border-bottom: 1px solid rgba(255,46,136,0.3);
+      border-bottom: 1px solid #ccc;
       padding-bottom: 4px;
       font-size: 0.7rem;
+      font-weight: bold;
     }
     #errorScreen .error-log .line {
       white-space: pre;
       animation: lineIn 0.1s ease-out;
     }
+    #errorScreen .error-log .err  { color: #000; font-weight: bold; }
+    #errorScreen .error-log .warn { color: #666; }
+    #errorScreen .error-log .ok   { color: #333; }
+
     @keyframes lineIn {
       from { opacity: 0; transform: translateX(-10px); }
       to   { opacity: 1; transform: translateX(0); }
     }
 
-    #errorScreen .fake-code {
-      display: none;
+    #errorScreen .btn {
+      color: #000;
+      border: 2px solid #000;
+      background: #fff;
+      position: relative;
+    }
+    #errorScreen .btn:hover {
+      background: #000;
+      color: #fff;
+      box-shadow: none;
     }
 
     @media (max-width: 768px) {
-      .side-gif { opacity: 0.25; height: 55vh; }
+      .dancer { width: 18vw; opacity: 0.6; }
       .terminal { width: 240px; font-size: 9px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Летающие аниме-символы -->
   <div class="float-layer" id="floatLayer"></div>
 
-  <!-- Боковые гифки -->
-  <img src="left.gif"  class="side-gif left"  alt=""
-       onerror="this.src='https://media.tenor.com/1Qb0RRpQk3wAAAAC/dance-succubus.gif'">
-  <img src="right.gif" class="side-gif right" alt=""
-       onerror="this.src='https://media.tenor.com/q8bWcXNq1qgAAAAC/succubus-mad-cute.gif'">
+  <!-- Танцующие символы слева -->
+  <div class="dancer left">
+    <span class="char">ツ</span>
+    <span class="char">♥</span>
+    <span class="char">シ</span>
+    <span class="char">✿</span>
+    <span class="char">★</span>
+  </div>
 
-  <!-- Контент -->
+  <!-- Танцующие символы справа -->
+  <div class="dancer right">
+    <span class="char">♡</span>
+    <span class="char">桜</span>
+    <span class="char">☆</span>
+    <span class="char">猫</span>
+    <span class="char">ネ</span>
+  </div>
+
   <div class="content">
-    <h1>SUCCUBUS ZONE</h1>
+    <h1>𝒦𝓎𝓀ℴ𝓁ь𝓃𝒶𝓎𝒶 𝔰𝔬𝔩ь</h1>
     <p class="sub">Добро пожаловать. Выбирай, что делать 👀</p>
     <div class="buttons">
       <a href="https://t.me/LoveMe12345678999" target="_blank" class="btn">Написать в лс</a>
@@ -390,40 +437,36 @@
 
   <div id="fx"></div>
 
-  <!-- Экран 404 -->
+  <!-- Белый сломанный экран -->
   <div id="errorScreen">
     <h2>404</h2>
     <p>Страница не найдена.<br>Кажется, что-то сломалось… 💥</p>
     <div class="error-log" id="errorLog"></div>
-    <button class="btn" style="margin-top:20px; position:relative;" onclick="location.reload()">Перезагрузить</button>
+    <button class="btn" style="margin-top:20px;" onclick="location.reload()">Перезагрузить</button>
   </div>
 
   <script>
-    /* ===== 1. ЛЕТАЮЩИЕ АНИМЕ-СИМВОЛЫ ===== */
+    /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ ===== */
     const symbols = ['♥','✿','★','☆','☾','☽','✧','✦','❀','♡','ツ','シ','ス','ネ','コ','ア','ニ','メ','桜','鬼','愛','夢','闇','焔','夜','呪','妖','魔','狐','猫','月','花','羽','刃'];
     const floatLayer = document.getElementById('floatLayer');
-    const SYMBOL_COUNT = 28;
+    const SYMBOL_COUNT = 45;
 
     for (let i = 0; i < SYMBOL_COUNT; i++) {
       const s = document.createElement('span');
       s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
       s.style.left = Math.random() * 100 + 'vw';
-      s.style.fontSize = (16 + Math.random() * 28) + 'px';
-      s.style.animationDuration = (8 + Math.random() * 12) + 's';
-      s.style.animationDelay = (-Math.random() * 15) + 's';
-      s.style.color = Math.random() > 0.5
-        ? 'rgba(255, 46, 136, 0.55)'
-        : 'rgba(255, 0, 76, 0.5)';
+      s.style.fontSize = (26 + Math.random() * 40) + 'px';
+      s.style.animationDuration = (7 + Math.random() * 12) + 's, ' + (2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (-Math.random() * 15) + 's, ' + (-Math.random() * 3) + 's';
       floatLayer.appendChild(s);
     }
 
-    /* ===== 2. ЛОГИКА КНОПКИ ===== */
+    /* ===== ПОЛОМКА ===== */
     const glitchBtn = document.getElementById('glitchBtn');
     const errorScreen = document.getElementById('errorScreen');
     const fx = document.getElementById('fx');
     const errorLog = document.getElementById('errorLog');
 
-    /* Набор сообщений для терминалов */
     const crashLines = [
       { t: '> npm run succubus:render', cls: '' },
       { t: '⏳ loading assets...', cls: 'warn' },
@@ -449,41 +492,26 @@
       { t: '> shutdown -h now', cls: '' }
     ];
 
-    /* Создать «терминал» в случайной точке экрана */
     function spawnTerminal() {
       const term = document.createElement('div');
       term.className = 'terminal';
-
-      // Случайная позиция (но не в самом центре, чтобы не перекрывать кнопки)
-      const top = Math.random() * 70 + 5;
-      const left = Math.random() * 70 + 5;
-      term.style.top = top + 'vh';
-      term.style.left = left + 'vw';
-
+      term.style.top = (Math.random() * 72 + 4) + 'vh';
+      term.style.left = (Math.random() * 72 + 4) + 'vw';
       fx.appendChild(term);
 
-      // Печатаем строки по очереди
       let i = 0;
-      const linesInTerm = 3 + Math.floor(Math.random() * 4);
+      const linesInTerm = 4 + Math.floor(Math.random() * 5);
       const interval = setInterval(() => {
-        if (i >= linesInTerm || i >= crashLines.length) {
-          clearInterval(interval);
-          return;
-        }
+        if (i >= linesInTerm) { clearInterval(interval); return; }
         const l = crashLines[Math.floor(Math.random() * crashLines.length)];
         const line = document.createElement('div');
         line.className = 'line ' + l.cls;
         line.textContent = l.t;
         term.appendChild(line);
-
-        // Держим не больше 8 строк в одном терминале
-        while (term.querySelectorAll('.line').length > 8) {
-          term.querySelector('.line').remove();
-        }
+        while (term.querySelectorAll('.line').length > 9) term.querySelector('.line').remove();
         i++;
-      }, 120 + Math.random() * 180);
+      }, 100 + Math.random() * 160);
 
-      // Удаляем терминал через 4-6 сек
       setTimeout(() => {
         term.style.transition = 'opacity 0.4s';
         term.style.opacity = '0';
@@ -491,38 +519,29 @@
       }, 4000 + Math.random() * 2000);
     }
 
-    /* ===== 3. ПОЛОМКА ПРИ КЛИКЕ ===== */
     glitchBtn.addEventListener('click', () => {
       glitchBtn.disabled = true;
-
-      // Дрожание
       document.body.classList.add('shake');
 
-      // Вспышка + скан-линии
-      const flash = document.createElement('div');
-      flash.className = 'redflash';
       const lines = document.createElement('div');
       lines.className = 'glitch-lines';
-      fx.appendChild(flash);
       fx.appendChild(lines);
 
-      // Спавним терминалы каждые 250 мс
-      const termInterval = setInterval(spawnTerminal, 250);
-      // Первые сразу
+      const termInterval = setInterval(spawnTerminal, 150);
+      spawnTerminal();
+      spawnTerminal();
       spawnTerminal();
       spawnTerminal();
 
-      // Через 2.5 сек — «падение» в 404
       setTimeout(() => {
         clearInterval(termInterval);
         document.body.classList.remove('shake');
         fx.innerHTML = '';
         errorScreen.classList.add('show');
         startErrorLog();
-      }, 2500);
+      }, 2800);
     });
 
-    /* ===== 4. ЖИВОЙ ЛОГ НА ЭКРАНЕ 404 ===== */
     function startErrorLog() {
       const lines = [
         '> ./core --dump',
@@ -554,36 +573,28 @@
 
       let i = 0;
       let current = null;
-
       function pushLine() {
-        // Если текущий блок переполнен или его нет — создаём новый
         if (!current || current.children.length > 15) {
           current = document.createElement('div');
           errorLog.appendChild(current);
         }
+        const txt = lines[i % lines.length];
         const line = document.createElement('div');
         line.className = 'line ' + (
-          lines[i % lines.length].startsWith('✗') ? 'err' :
-          lines[i % lines.length].startsWith('⚠') ? 'warn' :
-          lines[i % lines.length].startsWith('✓') ? 'ok' : ''
+          txt.startsWith('✗') ? 'err' :
+          txt.startsWith('⚠') ? 'warn' :
+          txt.startsWith('✓') ? 'ok' : ''
         );
-        line.textContent = lines[i % lines.length];
+        line.textContent = txt;
         current.appendChild(line);
-
-        // Скролл вниз
         errorLog.scrollTop = errorLog.scrollHeight;
-
-        // Чистим старые строки, чтобы не разрослось
-        if (errorLog.children.length > 3) {
-          errorLog.removeChild(errorLog.firstChild);
-        }
-
+        if (errorLog.children.length > 3) errorLog.removeChild(errorLog.firstChild);
         i++;
       }
-
       pushLine();
-      setInterval(pushLine, 140);
+      setInterval(pushLine, 120);
     }
   </script>
 </body>
 </html>
+
