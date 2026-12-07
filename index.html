@@ -17,13 +17,24 @@
     animation: bgMove 18s ease-in-out infinite alternate;
     color:#fff; position:relative;
   }
-  /* Плавное, медленное движение фона */
   @keyframes bgMove {
     0%   { background-position: 0% 0%, 100% 100%, 0 0; }
     100% { background-position: 100% 100%, 0% 0%, 0 0; }
   }
 
-  /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ — медленные, плавные ===== */
+  /* ===== GIF-КОНТУР ИЗ СИМВОЛОВ КОДА ===== */
+  #gifCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;               /* под контентом, но над фоном body */
+    pointer-events: none;
+    opacity: 0.85;
+    mix-blend-mode: screen;    /* символы светятся поверх фона */
+  }
+
+  /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ ===== */
   .float-layer { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
   .float-layer span {
     position:absolute; bottom:-80px; font-weight:bold;
@@ -31,13 +42,11 @@
     text-shadow: 0 0 14px currentColor, 0 0 30px currentColor;
     will-change: transform, color;
   }
-  /* Медленный подъём (14–26 сек) */
   @keyframes floatUp {
     0% { transform:translateY(0) rotate(0); opacity:0; }
     15%,85% { opacity:1; }
     100% { transform:translateY(-120vh) rotate(180deg); opacity:0; }
   }
-  /* Плавное переливание в красно-розово-белой гамме */
   @keyframes colorCycle {
     0%,100% { color: #ff2e88; }
     33%     { color: #ff004c; }
@@ -53,7 +62,7 @@
   /* ===== КОНТЕНТ ===== */
   .content {
     position:relative; z-index:4;
-    min-height:100dvh;              /* под мобильные браузеры */
+    min-height:100dvh;
     display:flex; flex-direction:column;
     justify-content:center; align-items:center;
     text-align:center;
@@ -76,7 +85,7 @@
     max-width: 500px;
   }
 
-  /* ===== КНОПКИ — переливаются цветами, но всегда видно ===== */
+  /* ===== КНОПКИ ===== */
   .buttons {
     display:flex; flex-direction:column; gap:16px;
     width:100%; max-width:340px;
@@ -104,7 +113,6 @@
     transform: scale(1.03);
     box-shadow: 0 0 30px #fff, 0 0 60px #ff2e88;
   }
-  /* Плавное переливание фона кнопок */
   @keyframes btnPulse {
     0%,100% {
       background: linear-gradient(135deg, #ff004c, #ff2e88);
@@ -121,7 +129,7 @@
     to   { opacity:1; transform:translateY(0); }
   }
 
-  /* ===== ПОЛОМКА — мягче, без сильного дребезга ===== */
+  /* ===== ПОЛОМКА ===== */
   .shake { animation: shake 0.15s infinite; }
   @keyframes shake {
     0%,100% { transform:translate(0,0); }
@@ -211,7 +219,6 @@
   #errorScreen .error-log .ok   { color:#333; }
   @keyframes lineIn { from{opacity:0; transform:translateX(-8px)} to{opacity:1; transform:translateX(0)} }
 
-  /* Кнопка на белом 404 — чёрно-белая */
   #errorScreen .btn {
     width:auto;
     color:#000; border:2px solid #000; background:#fff;
@@ -238,6 +245,9 @@
 </head>
 <body>
 
+<!-- Слой GIF-контура из символов кода -->
+<canvas id="gifCanvas"></canvas>
+
 <div class="float-layer" id="floatLayer"></div>
 
 <div class="content">
@@ -259,18 +269,180 @@
 </div>
 
 <script>
-  /* ===== ЛЕТАЮЩИЕ СИМВОЛЫ — меньше и медленнее на телефоне ===== */
+  /* ============================================================
+     GIF → КОНТУР ИЗ СИМВОЛОВ КОДА
+     Замени 'bg.gif' на путь к своему GIF (локальный файл!).
+     ============================================================ */
+  (function(){
+    const canvas = document.getElementById('gifCanvas');
+    const ctx = canvas.getContext('2d', { alpha: true });
+
+    // Настройки рендера
+    const CELL = 10;                 // размер ячейки в CSS-пикселях (меньше — детальнее, но тяжелее)
+    const CODE_CHARS = ['{','}','<','>','/','(',')',';',':','=','+','-','*','#','$','%','^','~','!','?','[',']','|','&','0','1','2','x','.','_','@','\\','"',"'",'`'];
+    const FONT = 'bold ' + CELL + 'px "Courier New", monospace';
+
+    // Источник GIF
+    const GIF_SRC = 'bg.gif';   // <-- поменяй на свой файл
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';   // нужно, если GIF с другого домена и есть CORS
+    img.src = GIF_SRC;
+
+    // Оффскрин-канвас для чтения пикселей GIF (1:1 с оригиналом)
+    const off = document.createElement('canvas');
+    const offCtx = off.getContext('2d', { willReadFrequently: true });
+
+    let started = false;
+    let lastDraw = 0;
+    const FRAME_MS = 90;             // ограничение частоты перерисовки (мс) — ~11 fps, чтобы не жрало CPU
+
+    function fitCanvas(){
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width  = Math.floor(window.innerWidth  * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width  = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function startIfReady(){
+      if (started) return;
+      if (!img.complete || !img.naturalWidth) return;
+      off.width  = img.naturalWidth;
+      off.height = img.naturalHeight;
+      started = true;
+      // запускаем цикл рендера
+      requestAnimationFrame(loop);
+    }
+
+    img.addEventListener('load', startIfReady);
+    img.addEventListener('error', () => {
+      console.warn('GIF не загрузился:', GIF_SRC, '— фон-контур отключён.');
+    });
+    // на случай, если изображение уже в кэше
+    if (img.complete) startIfReady();
+
+    function drawCodeFrame(){
+      const cw = window.innerWidth;
+      const ch = window.innerHeight;
+      const cols = Math.ceil(cw / CELL);
+      const rows = Math.ceil(ch / CELL);
+
+      // очищаем
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.font = FONT;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      // рисуем GIF в оффскрин в натуральную величину
+      try {
+        offCtx.clearRect(0, 0, off.width, off.height);
+        offCtx.drawImage(img, 0, 0, off.width, off.height);
+      } catch(e) {
+        // если canvas «запачкался» (CORS) — прекращаем
+        console.warn('CORS: не удалось прочитать пиксели GIF. Используй локальный файл.', e);
+        started = false;
+        return;
+      }
+
+      let data;
+      try {
+        data = offCtx.getImageData(0, 0, off.width, off.height).data;
+      } catch(e) {
+        console.warn('CORS: getImageData запрещён. Нужен локальный GIF или CORS-заголовок.', e);
+        started = false;
+        return;
+      }
+
+      const iw = off.width, ih = off.height;
+
+      // Проходим по сетке экрана, для каждой ячейки берём пиксель из GIF
+      // (GIF масштабируется под экран с сохранением пропорций — cover)
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const ox = (cw - dw) / 2;
+      const oy = (ch - dh) / 2;
+
+      for (let y = 0; y < rows; y++){
+        for (let x = 0; x < cols; x++){
+          // координаты центра ячейки на экране
+          const sx = x * CELL + CELL/2;
+          const sy = y * CELL + CELL/2;
+          // в координаты GIF
+          const gx = Math.floor((sx - ox) / scale);
+          const gy = Math.floor((sy - oy) / scale);
+          if (gx < 0 || gy < 0 || gx >= iw || gy >= ih) continue;
+
+          const idx = (gy * iw + gx) * 4;
+          const r = data[idx], g = data[idx+1], b = data[idx+2], a = data[idx+3];
+
+          // «фон убираем»: чем темнее пиксель — тем прозрачнее
+          // яркость 0..255
+          const lum = (0.299*r + 0.587*g + 0.114*b) * (a / 255);
+          if (lum < 40) continue;              // тёмный фон GIF — пропускаем
+          const alpha = Math.min(1, (lum - 40) / 140); // 0..1
+
+          // цвет символа: красно-розово-белый в тон сайта
+          // смешиваем оттенки в зависимости от яркости
+          let cr, cg, cb;
+          if (lum > 190){ cr=255; cg=255; cb=255; }        // яркое — белое
+          else if (lum > 120){ cr=255; cg=46;  cb=136; }   // среднее — розовое
+          else { cr=255; cg=0;   cb=76;  }                  // тёмное — красное
+
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+
+          // выбираем символ по яркости — ярче = «плотнее» символ
+          let chIdx;
+          if (lum > 200)      chIdx = Math.floor(Math.random()*6);          // частые
+          else if (lum > 140) chIdx = Math.floor(Math.random()*12);
+          else                chIdx = Math.floor(Math.random()*CODE_CHARS.length);
+          const chr = CODE_CHARS[chIdx];
+
+          ctx.fillText(chr, x * CELL, y * CELL);
+
+          // лёгкое свечение для ярких
+          if (lum > 170){
+            ctx.globalAlpha = alpha * 0.35;
+            ctx.fillText(chr, x * CELL + 1, y * CELL);
+            ctx.fillText(chr, x * CELL - 1, y * CELL);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(ts){
+      if (!started) return;
+      if (ts - lastDraw >= FRAME_MS){
+        lastDraw = ts;
+        drawCodeFrame();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // Пересчёт при ресайзе
+    window.addEventListener('resize', () => {
+      fitCanvas();
+    });
+    fitCanvas();
+  })();
+
+  /* ============================================================
+     ОСТАЛЬНОЙ КОД (летающие символы, глитч, терминалы) — без изменений
+     ============================================================ */
   const symbols = ['♥','✿','★','☆','☾','☽','✧','✦','❀','♡','ツ','シ','ス','ネ','コ','ア','ニ','メ','桜','鬼','愛','夢','闇','焔','夜','呪','妖','魔','狐','猫','月','花','羽','刃'];
   const floatLayer = document.getElementById('floatLayer');
   const isMobile = window.innerWidth < 600;
-  const COUNT = isMobile ? 22 : 36;   /* на телефоне меньше символов — не тормозит */
+  const COUNT = isMobile ? 22 : 36;
 
   for (let i=0; i<COUNT; i++){
     const s = document.createElement('span');
     s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
     s.style.left = Math.random()*100 + 'vw';
     s.style.fontSize = (isMobile ? 18 : 26) + Math.random()*24 + 'px';
-    /* Медленный подъём: 16–30 сек (плавно) */
     s.style.animationDuration =
       (16 + Math.random()*14) + 's, ' + (3 + Math.random()*3) + 's';
     s.style.animationDelay =
@@ -278,7 +450,6 @@
     floatLayer.appendChild(s);
   }
 
-  /* ===== ПОЛОМКА ===== */
   const glitchBtn = document.getElementById('glitchBtn');
   const errorScreen = document.getElementById('errorScreen');
   const fx = document.getElementById('fx');
@@ -312,7 +483,6 @@
   function spawnTerminal(){
     const term = document.createElement('div');
     term.className = 'terminal';
-    /* Не вылезаем за края экрана на мобилке */
     const maxX = Math.max(4, 90 - (isMobile ? 55 : 30));
     const maxY = Math.max(4, 88 - (isMobile ? 35 : 25));
     term.style.top  = (Math.random()*maxY + 4) + 'vh';
@@ -330,7 +500,7 @@
       term.appendChild(line);
       while (term.querySelectorAll('.line').length > 8) term.querySelector('.line').remove();
       i++;
-    }, 180 + Math.random()*180);   /* чуть медленнее, плавнее */
+    }, 180 + Math.random()*180);
 
     setTimeout(()=>{
       term.style.transition = 'opacity 0.5s';
@@ -347,7 +517,7 @@
     lines.className = 'glitch-lines';
     fx.appendChild(lines);
 
-    const termInterval = setInterval(spawnTerminal, 220);  /* было 150 — мягче */
+    const termInterval = setInterval(spawnTerminal, 220);
     spawnTerminal();
     if (!isMobile) { spawnTerminal(); spawnTerminal(); }
 
@@ -408,7 +578,7 @@
       i++;
     }
     pushLine();
-    setInterval(pushLine, 180);   /* плавнее, было 120 */
+    setInterval(pushLine, 180);
   }
 </script>
 </body>
