@@ -28,22 +28,48 @@
       100% { background-position: 100% 100%, 0% 0%, 0 0; }
     }
 
+    /* Летающие аниме-символы на фоне */
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .float-layer span {
+      position: absolute;
+      bottom: -60px;
+      font-size: 28px;
+      color: rgba(255, 46, 136, 0.55);
+      text-shadow: 0 0 12px #ff004c, 0 0 24px #ff2e88;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Виньетка */
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.75) 100%);
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
     }
 
+    /* Боковые гифки */
     .side-gif {
       position: fixed;
       top: 50%;
       transform: translateY(-50%);
       height: 70vh;
       max-height: 600px;
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
       filter: drop-shadow(0 0 25px #ff2e88);
       animation: floatY 6s ease-in-out infinite;
@@ -56,9 +82,10 @@
       50%      { transform: translateY(-50%) translateY(10px); }
     }
 
+    /* Контент */
     .content {
       position: relative;
-      z-index: 3;
+      z-index: 4;
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -134,9 +161,8 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    .shake {
-      animation: shake 0.09s infinite;
-    }
+    /* ===== ЭФФЕКТ ПОЛОМКИ ===== */
+    .shake { animation: shake 0.09s infinite; }
     @keyframes shake {
       0%   { transform: translate(0, 0) rotate(0); }
       20%  { transform: translate(-8px, 4px) rotate(-0.6deg); }
@@ -180,12 +206,46 @@
       to   { transform: translateY(6px); }
     }
 
+    /* ===== КОМАНДНЫЕ СТРОКИ / ТЕРМИНАЛЫ ===== */
+    .terminal {
+      position: fixed;
+      z-index: 1000;
+      background: rgba(10, 0, 5, 0.92);
+      border: 1px solid #ff2e88;
+      box-shadow: 0 0 20px #ff004c, inset 0 0 30px rgba(255, 0, 76, 0.15);
+      color: #ff7ab8;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      padding: 8px 10px;
+      width: 320px;
+      max-height: 200px;
+      overflow: hidden;
+      border-radius: 4px;
+      opacity: 0.95;
+    }
+    .terminal::before {
+      content: "● ● ●  ~/succubus/core";
+      display: block;
+      color: #ff2e88;
+      font-size: 9px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid rgba(255,46,136,0.4);
+      padding-bottom: 3px;
+      letter-spacing: 1px;
+    }
+    .terminal .line { white-space: nowrap; }
+    .terminal .err  { color: #ff3355; }
+    .terminal .warn { color: #ffaa00; }
+    .terminal .ok   { color: #66ff99; }
+
+    /* ===== ЭКРАН 404 ===== */
     #errorScreen {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #000;
+      background: #050000;
       color: #ff2e88;
       font-family: 'Courier New', monospace;
       flex-direction: column;
@@ -193,32 +253,59 @@
       align-items: center;
       text-align: center;
       padding: 20px;
+      overflow: hidden;
     }
     #errorScreen.show { display: flex; }
+
+    /* Глитч-скан ошибки на фоне 404 */
+    #errorScreen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,0,76,0.05) 0px,
+        rgba(255,0,76,0.05) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      animation: scan 0.3s linear infinite;
+    }
 
     #errorScreen h2 {
       font-size: clamp(4rem, 15vw, 10rem);
       text-shadow: 0 0 20px #ff004c, 0 0 40px #ff2e88;
       letter-spacing: 8px;
-      animation: glitchText 1s infinite;
+      animation: glitchText 0.4s infinite;
+      position: relative;
     }
-    #errorScreen p {
-      font-size: 1.1rem;
-      color: #ffc2d6;
-      margin-top: 15px;
-      max-width: 500px;
-      line-height: 1.6;
+    #errorScreen h2::before,
+    #errorScreen h2::after {
+      content: "404";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
     }
-    #errorScreen .fake-code {
-      margin-top: 25px;
-      font-size: 0.8rem;
-      color: #666;
-      text-align: left;
-      max-width: 600px;
-      white-space: pre-wrap;
-      opacity: 0.8;
+    #errorScreen h2::before {
+      color: #00fff0;
+      animation: glitchShift1 0.3s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
     }
-
+    #errorScreen h2::after {
+      color: #ff0044;
+      animation: glitchShift2 0.3s infinite;
+      clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+    }
+    @keyframes glitchShift1 {
+      0%,100% { transform: translate(0); }
+      50%     { transform: translate(-4px, -2px); }
+    }
+    @keyframes glitchShift2 {
+      0%,100% { transform: translate(0); }
+      50%     { transform: translate(4px, 2px); }
+    }
     @keyframes glitchText {
       0%, 100% { transform: translate(0); }
       20%      { transform: translate(-3px, 2px); }
@@ -227,18 +314,71 @@
       80%      { transform: translate(2px, 1px); }
     }
 
+    #errorScreen p {
+      font-size: 1rem;
+      color: #ffc2d6;
+      margin-top: 15px;
+      max-width: 600px;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* Живой терминал ошибок на 404 */
+    #errorScreen .error-log {
+      margin-top: 25px;
+      font-size: 0.75rem;
+      color: #ff5577;
+      text-align: left;
+      max-width: 700px;
+      width: 100%;
+      height: 180px;
+      background: rgba(20,0,10,0.8);
+      border: 1px solid #ff0033;
+      padding: 10px 14px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 30px rgba(255,0,50,0.2);
+    }
+    #errorScreen .error-log::before {
+      content: "> crash_report.log";
+      display: block;
+      color: #ff2e88;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(255,46,136,0.3);
+      padding-bottom: 4px;
+      font-size: 0.7rem;
+    }
+    #errorScreen .error-log .line {
+      white-space: pre;
+      animation: lineIn 0.1s ease-out;
+    }
+    @keyframes lineIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    #errorScreen .fake-code {
+      display: none;
+    }
+
     @media (max-width: 768px) {
       .side-gif { opacity: 0.25; height: 55vh; }
+      .terminal { width: 240px; font-size: 9px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- Летающие аниме-символы -->
+  <div class="float-layer" id="floatLayer"></div>
+
+  <!-- Боковые гифки -->
   <img src="left.gif"  class="side-gif left"  alt=""
        onerror="this.src='https://media.tenor.com/1Qb0RRpQk3wAAAAC/dance-succubus.gif'">
   <img src="right.gif" class="side-gif right" alt=""
        onerror="this.src='https://media.tenor.com/q8bWcXNq1qgAAAAC/succubus-mad-cute.gif'">
 
+  <!-- Контент -->
   <div class="content">
     <h1>SUCCUBUS ZONE</h1>
     <p class="sub">Добро пожаловать. Выбирай, что делать 👀</p>
@@ -250,24 +390,115 @@
 
   <div id="fx"></div>
 
+  <!-- Экран 404 -->
   <div id="errorScreen">
     <h2>404</h2>
     <p>Страница не найдена.<br>Кажется, что-то сломалось… 💥</p>
-    <div class="fake-code">Uncaught TypeError: Cannot read property 'sisi' of undefined
-    at Succubus.render (main.js:42:13)
-    at HTMLButtonElement.onclick (index.html:1:1)
-FATAL: core dumped. Connection lost.</div>
-    <button class="btn" style="margin-top:30px;" onclick="location.reload()">Перезагрузить</button>
+    <div class="error-log" id="errorLog"></div>
+    <button class="btn" style="margin-top:20px; position:relative;" onclick="location.reload()">Перезагрузить</button>
   </div>
 
   <script>
+    /* ===== 1. ЛЕТАЮЩИЕ АНИМЕ-СИМВОЛЫ ===== */
+    const symbols = ['♥','✿','★','☆','☾','☽','✧','✦','❀','♡','ツ','シ','ス','ネ','コ','ア','ニ','メ','桜','鬼','愛','夢','闇','焔','夜','呪','妖','魔','狐','猫','月','花','羽','刃'];
+    const floatLayer = document.getElementById('floatLayer');
+    const SYMBOL_COUNT = 28;
+
+    for (let i = 0; i < SYMBOL_COUNT; i++) {
+      const s = document.createElement('span');
+      s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (16 + Math.random() * 28) + 'px';
+      s.style.animationDuration = (8 + Math.random() * 12) + 's';
+      s.style.animationDelay = (-Math.random() * 15) + 's';
+      s.style.color = Math.random() > 0.5
+        ? 'rgba(255, 46, 136, 0.55)'
+        : 'rgba(255, 0, 76, 0.5)';
+      floatLayer.appendChild(s);
+    }
+
+    /* ===== 2. ЛОГИКА КНОПКИ ===== */
     const glitchBtn = document.getElementById('glitchBtn');
     const errorScreen = document.getElementById('errorScreen');
     const fx = document.getElementById('fx');
+    const errorLog = document.getElementById('errorLog');
 
+    /* Набор сообщений для терминалов */
+    const crashLines = [
+      { t: '> npm run succubus:render', cls: '' },
+      { t: '⏳ loading assets...', cls: 'warn' },
+      { t: '✓ texture.map  [200 OK]', cls: 'ok' },
+      { t: '✓ sprite.sheet [200 OK]', cls: 'ok' },
+      { t: '> rendering chest.payload...', cls: '' },
+      { t: '⚠ WARNING: attribute "sisi" undefined', cls: 'warn' },
+      { t: '✗ TypeError: Cannot read property', cls: 'err' },
+      { t: '  "sisi" of undefined', cls: 'err' },
+      { t: '    at Succubus.render (main.js:42:13)', cls: 'err' },
+      { t: '    at HTMLButtonElement.onclick', cls: 'err' },
+      { t: '    (index.html:1:1)', cls: 'err' },
+      { t: '✗ Uncaught (in promise) ReferenceError', cls: 'err' },
+      { t: '  hips is not defined', cls: 'err' },
+      { t: '✗ FATAL: core dumped', cls: 'err' },
+      { t: '✗ SEGFAULT at 0xDEADBEEF', cls: 'err' },
+      { t: '> attempting recovery...', cls: 'warn' },
+      { t: '✗ recovery failed', cls: 'err' },
+      { t: '✗ connection lost (ECONNRESET)', cls: 'err' },
+      { t: '✗ 503 Service Unavailable', cls: 'err' },
+      { t: '✗ 500 Internal Server Error', cls: 'err' },
+      { t: '✗ 404 NOT FOUND', cls: 'err' },
+      { t: '> shutdown -h now', cls: '' }
+    ];
+
+    /* Создать «терминал» в случайной точке экрана */
+    function spawnTerminal() {
+      const term = document.createElement('div');
+      term.className = 'terminal';
+
+      // Случайная позиция (но не в самом центре, чтобы не перекрывать кнопки)
+      const top = Math.random() * 70 + 5;
+      const left = Math.random() * 70 + 5;
+      term.style.top = top + 'vh';
+      term.style.left = left + 'vw';
+
+      fx.appendChild(term);
+
+      // Печатаем строки по очереди
+      let i = 0;
+      const linesInTerm = 3 + Math.floor(Math.random() * 4);
+      const interval = setInterval(() => {
+        if (i >= linesInTerm || i >= crashLines.length) {
+          clearInterval(interval);
+          return;
+        }
+        const l = crashLines[Math.floor(Math.random() * crashLines.length)];
+        const line = document.createElement('div');
+        line.className = 'line ' + l.cls;
+        line.textContent = l.t;
+        term.appendChild(line);
+
+        // Держим не больше 8 строк в одном терминале
+        while (term.querySelectorAll('.line').length > 8) {
+          term.querySelector('.line').remove();
+        }
+        i++;
+      }, 120 + Math.random() * 180);
+
+      // Удаляем терминал через 4-6 сек
+      setTimeout(() => {
+        term.style.transition = 'opacity 0.4s';
+        term.style.opacity = '0';
+        setTimeout(() => term.remove(), 400);
+      }, 4000 + Math.random() * 2000);
+    }
+
+    /* ===== 3. ПОЛОМКА ПРИ КЛИКЕ ===== */
     glitchBtn.addEventListener('click', () => {
+      glitchBtn.disabled = true;
+
+      // Дрожание
       document.body.classList.add('shake');
 
+      // Вспышка + скан-линии
       const flash = document.createElement('div');
       flash.className = 'redflash';
       const lines = document.createElement('div');
@@ -275,12 +506,84 @@ FATAL: core dumped. Connection lost.</div>
       fx.appendChild(flash);
       fx.appendChild(lines);
 
+      // Спавним терминалы каждые 250 мс
+      const termInterval = setInterval(spawnTerminal, 250);
+      // Первые сразу
+      spawnTerminal();
+      spawnTerminal();
+
+      // Через 2.5 сек — «падение» в 404
       setTimeout(() => {
+        clearInterval(termInterval);
         document.body.classList.remove('shake');
         fx.innerHTML = '';
         errorScreen.classList.add('show');
-      }, 2000);
+        startErrorLog();
+      }, 2500);
     });
+
+    /* ===== 4. ЖИВОЙ ЛОГ НА ЭКРАНЕ 404 ===== */
+    function startErrorLog() {
+      const lines = [
+        '> ./core --dump',
+        '✓ reading memory 0x0 - 0xDEADBEEF',
+        '✗ SEGFAULT at 0x00000042',
+        '  fault in module: succubus.so',
+        '✗ Uncaught TypeError: Cannot read "sisi"',
+        '    at Succubus.render (main.js:42)',
+        '    at renderChest (chest.js:13)',
+        '    at HTMLButtonElement.onclick',
+        '✗ Uncaught ReferenceError: hips is not defined',
+        '✗ Uncaught RangeError: invalid array length',
+        '✗ 500 Internal Server Error',
+        '✗ 503 Service Unavailable',
+        '✗ 404 NOT FOUND — resource lost',
+        '> attempting auto-recovery...',
+        '✗ recovery aborted (signal 11)',
+        '✗ kernel panic — not syncing',
+        '> connection reset by peer',
+        '✗ FATAL: core dumped',
+        '✗ process exited with code 139',
+        '> stack overflow at 0x00FFEE',
+        '> retrying... 1/3',
+        '> retrying... 2/3',
+        '> retrying... 3/3',
+        '✗ all retries failed',
+        '> system halted.'
+      ];
+
+      let i = 0;
+      let current = null;
+
+      function pushLine() {
+        // Если текущий блок переполнен или его нет — создаём новый
+        if (!current || current.children.length > 15) {
+          current = document.createElement('div');
+          errorLog.appendChild(current);
+        }
+        const line = document.createElement('div');
+        line.className = 'line ' + (
+          lines[i % lines.length].startsWith('✗') ? 'err' :
+          lines[i % lines.length].startsWith('⚠') ? 'warn' :
+          lines[i % lines.length].startsWith('✓') ? 'ok' : ''
+        );
+        line.textContent = lines[i % lines.length];
+        current.appendChild(line);
+
+        // Скролл вниз
+        errorLog.scrollTop = errorLog.scrollHeight;
+
+        // Чистим старые строки, чтобы не разрослось
+        if (errorLog.children.length > 3) {
+          errorLog.removeChild(errorLog.firstChild);
+        }
+
+        i++;
+      }
+
+      pushLine();
+      setInterval(pushLine, 140);
+    }
   </script>
 </body>
 </html>
